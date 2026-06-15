@@ -1,0 +1,11 @@
+[
+  { "action": "goto", "url": "/login" },
+  { "action": "fill", "selector": "#email", "text": "qa+ci@example.com" },
+  { "action": "fill", "selector": "#password", "text": "use-a-dedicated-test-account" },
+  { "action": "click", "selector": "button[type=submit]" },
+  { "action": "waitFor", "selector": "[data-test=dashboard]", "timeoutMs": 10000 },
+  { "action": "click", "selector": "text=New client" },
+  { "action": "fill", "selector": "#client-name", "text": "Acme" },
+  { "action": "click", "selector": "button:has-text('Save')" },
+  { "action": "expect", "selector": "text=Acme", "state": "visible" }
+]

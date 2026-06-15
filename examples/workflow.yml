@@ -1,0 +1,23 @@
+# Example consumer workflow — copy into the USER's repo at .github/workflows/nocticas.yml
+name: Nocticas E2E gate
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest            # standard runner — free minutes on public repos
+    steps:
+      - uses: actions/checkout@v4     # makes the gate file available to the action
+
+      # (optional) wait for / capture your PR preview URL here, e.g. a Vercel/Netlify deploy step
+      # that sets PREVIEW_URL. For a fixed staging URL, use a repo variable instead.
+
+      - name: Nocticas gate — checkout flow
+        uses: Low-Latency-Labs/nocticas-action@v1
+        with:
+          api-key: ${{ secrets.NOCTICAS_API_KEY }}
+          gate: .nocticas/checkout-flow.json
+          target: ${{ vars.PREVIEW_URL }}
+          # timeout-seconds: 300
+          # fail-on-error: true

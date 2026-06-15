@@ -1,0 +1,56 @@
+name: "Nocticas E2E Gate"
+description: "Run a pinned Nocticas deterministic gate against a target URL and fail the build on a red verdict. No false greens."
+author: "Low Latency Labs"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "Your Nocticas API key. Store it as a repository secret and pass ${{ secrets.NOCTICAS_API_KEY }}."
+    required: true
+  gate:
+    description: "Path (in your repo) to the pinned gate file — a JSON array of deterministic steps exported from a passing Nocticas run."
+    required: true
+  target:
+    description: "The URL to test, e.g. your deployed preview/staging URL."
+    required: true
+  api-base:
+    description: "Nocticas API base URL."
+    required: false
+    default: "https://app.nocticas.com/api"
+  timeout-seconds:
+    description: "Max seconds to wait for a verdict before failing."
+    required: false
+    default: "300"
+  poll-seconds:
+    description: "Seconds between status polls."
+    required: false
+    default: "3"
+  fail-on-error:
+    description: "Treat a harness 'error' verdict (not a test failure) as a build failure. Default true — an unverified run is never a pass."
+    required: false
+    default: "true"
+
+outputs:
+  run-id:
+    description: "The Nocticas run id."
+    value: ${{ steps.nocticas.outputs.run-id }}
+  verdict:
+    description: "passed | failed | error | timeout"
+    value: ${{ steps.nocticas.outputs.verdict }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: nocticas
+      shell: bash
+      run: ${{ github.action_path }}/run.sh
+      env:
+        NOCTICAS_API_KEY: ${{ inputs.api-key }}
+        NOCTICAS_GATE: ${{ inputs.gate }}
+        NOCTICAS_TARGET: ${{ inputs.target }}
+        NOCTICAS_API_BASE: ${{ inputs.api-base }}
+        NOCTICAS_TIMEOUT: ${{ inputs.timeout-seconds }}
+        NOCTICAS_POLL: ${{ inputs.poll-seconds }}
+        NOCTICAS_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
